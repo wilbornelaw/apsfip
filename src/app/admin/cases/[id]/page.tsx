@@ -5,6 +5,8 @@ import type { CaseRow, NoticeTemplateRow, WorkRow } from "@/lib/db/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CaseStatusBadge } from "@/components/cases/case-badge";
 import { AdminCaseActions } from "@/components/admin/admin-case-actions";
+import { formatWorkTypeLabel } from "@/lib/works";
+import { formatCaseTypeLabel } from "@/lib/cases";
 
 export default async function AdminCaseDetailPage({
   params,
@@ -43,7 +45,7 @@ export default async function AdminCaseDetailPage({
           <CaseStatusBadge status={c.status} />
           <span>{c.organizations?.name ?? "-"}</span>
           <span>-</span>
-          <span>{c.case_type}</span>
+          <span>{formatCaseTypeLabel(c.case_type)}</span>
           <span>-</span>
           <span>{c.platform_name_snapshot}</span>
         </div>
@@ -66,7 +68,7 @@ export default async function AdminCaseDetailPage({
                       <li key={w.id}>
                         {w.title}{" "}
                         <span className="text-muted-foreground">
-                          ({w.work_type})
+                          ({formatWorkTypeLabel(w.work_type)})
                         </span>
                       </li>
                     ))}

@@ -13,6 +13,7 @@ import {
   Building2,
   ScrollText,
   Settings,
+  ClipboardCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ProfileRole } from "@/lib/auth";
@@ -32,6 +33,7 @@ const adminNav: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: <LayoutDashboard className="h-4 w-4" /> },
   { href: "/admin/cases", label: "Cases", icon: <ShieldAlert className="h-4 w-4" /> },
   { href: "/admin/platforms", label: "Platforms", icon: <Layers className="h-4 w-4" /> },
+  { href: "/admin/library-approvals", label: "Library Approvals", icon: <ClipboardCheck className="h-4 w-4" /> },
   { href: "/admin/organizations", label: "Organizations", icon: <Building2 className="h-4 w-4" /> },
   { href: "/admin/templates", label: "Templates", icon: <FileText className="h-4 w-4" /> },
   { href: "/admin/audit-logs", label: "Audit Logs", icon: <ScrollText className="h-4 w-4" /> },
@@ -65,4 +67,3 @@ export function SidebarNav({ role }: { role: ProfileRole }) {
     </nav>
   );
 }
-

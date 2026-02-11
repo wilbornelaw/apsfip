@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { CaseStatusBadge } from "@/components/cases/case-badge";
 import { formatCaseNumber } from "@/lib/format";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { formatCaseTypeLabel } from "@/lib/cases";
 
 export default async function CustomerCasesPage({
   searchParams,
@@ -95,7 +96,7 @@ export default async function CustomerCasesPage({
                     <TableCell className="font-medium">
                       {formatCaseNumber(r.case_number)}
                     </TableCell>
-                    <TableCell>{r.case_type}</TableCell>
+                    <TableCell>{formatCaseTypeLabel(r.case_type)}</TableCell>
                     <TableCell>{r.platform_name_snapshot}</TableCell>
                     <TableCell>
                       <CaseStatusBadge status={r.status} />

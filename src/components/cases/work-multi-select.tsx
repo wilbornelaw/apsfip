@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { WorkRow } from "@/lib/db/types";
+import { formatWorkTypeLabel } from "@/lib/works";
 
 export function WorkMultiSelect(props: {
   works: WorkRow[];
@@ -52,7 +53,9 @@ export function WorkMultiSelect(props: {
                   >
                     <Check className={cn("mr-2 h-4 w-4", checked ? "opacity-100" : "opacity-0")} />
                     <span className="truncate">{w.title}</span>
-                    <span className="ml-auto text-xs text-muted-foreground">{w.work_type}</span>
+                    <span className="ml-auto text-xs text-muted-foreground">
+                      {formatWorkTypeLabel(w.work_type)}
+                    </span>
                   </CommandItem>
                 );
               })}
@@ -63,4 +66,3 @@ export function WorkMultiSelect(props: {
     </Popover>
   );
 }
-

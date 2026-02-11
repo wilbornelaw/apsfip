@@ -11,6 +11,7 @@ import type { PlatformRow, WorkRow, CaseAttachment } from "@/lib/db/types";
 import { normalizeUrls } from "@/lib/format";
 import { CreateCaseSchema } from "@/lib/validation/cases";
 import { createCaseAction, updateCaseAttachmentsAction } from "@/actions/cases";
+import { CASE_TYPE_OPTIONS } from "@/lib/cases";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -49,7 +50,7 @@ export function CreateCaseForm(props: {
   const form = useForm<Values>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      case_type: "MOVIE_TV",
+      case_type: "LITERARY_WORKS",
       platform_id: null,
       work_ids: [],
       reported_urls_text: "",
@@ -130,12 +131,11 @@ export function CreateCaseForm(props: {
                     <SelectValue placeholder="Select type" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="MOVIE_TV">Movie / TV</SelectItem>
-                    <SelectItem value="MUSIC_AUDIO">Music / Audio</SelectItem>
-                    <SelectItem value="SOFTWARE_GAME">Software / Game</SelectItem>
-                    <SelectItem value="IMAGE_PHOTO">Image / Photo</SelectItem>
-                    <SelectItem value="ARTICLE_TEXT">Article / Text</SelectItem>
-                    <SelectItem value="OTHER">Other</SelectItem>
+                    {CASE_TYPE_OPTIONS.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

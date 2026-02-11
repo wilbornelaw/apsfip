@@ -7,12 +7,22 @@ export type PlatformCategory =
   | "OTHER";
 
 export type CaseType =
-  | "MOVIE_TV"
-  | "MUSIC_AUDIO"
-  | "SOFTWARE_GAME"
-  | "IMAGE_PHOTO"
-  | "ARTICLE_TEXT"
-  | "OTHER";
+  | "LITERARY_WORKS"
+  | "MUSICAL_WORKS"
+  | "AUDIOVISUAL_WORKS"
+  | "ARTISTIC_WORKS"
+  | "DRAMATIC_WORKS"
+  | "COMPUTER_PROGRAMS"
+  | "DERIVATIVE_WORKS";
+
+export type WorkType =
+  | "LITERARY_WORKS"
+  | "MUSICAL_WORKS"
+  | "AUDIOVISUAL_WORKS"
+  | "ARTISTIC_WORKS"
+  | "DRAMATIC_WORKS"
+  | "COMPUTER_PROGRAMS"
+  | "DERIVATIVE_WORKS";
 
 export type CaseStatus =
   | "submitted"
@@ -38,11 +48,12 @@ export type WorkRow = {
   id: string;
   org_id: string;
   title: string;
-  work_type: CaseType;
+  work_type: WorkType;
   author: string | null;
   release_date: string | null;
   ownership_basis: string | null;
   reference_urls: string[] | null;
+  attachments: CaseAttachment[] | null;
   notes: string | null;
   created_at: string;
 };
@@ -101,6 +112,34 @@ export type OrganizationRow = {
   created_at: string;
 };
 
+export type WorkRequestType = "add" | "delete";
+export type ApprovalStatus = "pending" | "approved" | "rejected";
+
+export type WorkChangeRequestRow = {
+  id: string;
+  org_id: string;
+  request_type: WorkRequestType;
+  status: ApprovalStatus;
+  requested_by: string;
+  work_id: string | null;
+  payload: {
+    title?: string;
+    work_type?: WorkType;
+    author?: string | null;
+    release_date?: string | null;
+    ownership_basis?: string | null;
+    reference_urls?: string[];
+    attachments?: CaseAttachment[];
+    notes?: string | null;
+  };
+  customer_reason: string | null;
+  admin_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type AuditLogRow = {
   id: string;
   actor_id: string | null;
@@ -111,4 +150,3 @@ export type AuditLogRow = {
   changes: unknown;
   created_at: string;
 };
-

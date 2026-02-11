@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { buildNoticeVariables, renderTemplateText } from "@/lib/notice";
 import type { CaseRow, NoticeTemplateRow } from "@/lib/db/types";
 import { Button } from "@/components/ui/button";
+import { formatCaseTypeLabel } from "@/lib/cases";
 
 export default async function AdminCaseNoticePage({
   params,
@@ -51,7 +52,7 @@ export default async function AdminCaseNoticePage({
   const vars = buildNoticeVariables({
     case_number: c.case_number,
     status: c.status,
-    case_type: c.case_type,
+    case_type: formatCaseTypeLabel(c.case_type),
     platform_name_snapshot: c.platform_name_snapshot,
     platform_category_snapshot: c.platform_category_snapshot,
     description: c.description,

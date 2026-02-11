@@ -59,9 +59,11 @@ export async function middleware(request: NextRequest) {
   if (pathname === "/login" && user) {
     const { data: profile } = await supabase
       .from("profiles")
-      .select("role")
+      .select("role, is_banned")
       .eq("id", user.id)
       .maybeSingle();
+
+    if (profile?.is_banned) return response;
 
     return profile?.role === "admin"
       ? redirectTo(request, "/admin")
@@ -81,14 +83,20 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role, is_banned")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profile?.is_banned) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("banned", "1");
+      return NextResponse.redirect(loginUrl);
+    }
+
     // /admin additionally requires admin role.
     if (isAdminPath(pathname)) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .maybeSingle();
-
       if (profile?.role !== "admin") return redirectTo(request, "/app");
     }
   }

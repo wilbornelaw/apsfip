@@ -23,9 +23,19 @@ export async function loginWithPasswordAction(input: {
   if (user) {
     const { data: profile } = await supabase
       .from("profiles")
-      .select("role")
+      .select("role, is_banned, banned_reason")
       .eq("id", user.id)
       .maybeSingle();
+
+    if (profile?.is_banned) {
+      await supabase.auth.signOut();
+      return {
+        error:
+          profile.banned_reason?.trim().length
+            ? `Account access is disabled: ${profile.banned_reason}`
+            : "Account access is disabled. Contact an administrator.",
+      };
+    }
 
     redirect(profile?.role === "admin" ? "/admin" : "/app");
   }

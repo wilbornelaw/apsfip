@@ -3,6 +3,9 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { OrganizationRow } from "@/lib/db/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CreateOrganizationDialog } from "@/components/admin/organizations/create-organization-dialog";
+import { CreateCustomerAccountDialog } from "@/components/admin/organizations/create-customer-account-dialog";
+import { CustomerLifecycleDialog } from "@/components/admin/organizations/customer-lifecycle-dialog";
+import { DeleteOrganizationDialog } from "@/components/admin/organizations/delete-organization-dialog";
 import { UserAssignmentDialog } from "@/components/admin/organizations/user-assignment-dialog";
 import {
   Table,
@@ -18,6 +21,7 @@ type UserRow = {
   org_id: string | null;
   full_name: string | null;
   role: "customer" | "admin";
+  is_banned: boolean;
   created_at: string;
 };
 
@@ -33,7 +37,7 @@ export default async function AdminOrganizationsPage() {
 
   const { data: users } = await supabase
     .from("profiles")
-    .select("id, org_id, full_name, role, created_at")
+    .select("id, org_id, full_name, role, is_banned, created_at")
     .order("created_at", { ascending: false })
     .limit(200);
 
@@ -50,10 +54,13 @@ export default async function AdminOrganizationsPage() {
             Organizations
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Create organizations in-app and assign users to orgs and roles.
+            Create organizations and accounts in-app, then assign users to orgs and roles.
           </p>
         </div>
-        <CreateOrganizationDialog />
+        <div className="flex items-center gap-2">
+          <CreateCustomerAccountDialog organizations={organizationOptions} />
+          <CreateOrganizationDialog />
+        </div>
       </div>
 
       <Card>
@@ -68,6 +75,7 @@ export default async function AdminOrganizationsPage() {
                 <TableHead>Name</TableHead>
                 <TableHead>Country</TableHead>
                 <TableHead>Created</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -80,6 +88,11 @@ export default async function AdminOrganizationsPage() {
                   <TableCell>{o.country ?? "-"}</TableCell>
                   <TableCell className="text-muted-foreground">
                     {new Date(o.created_at).toLocaleString()}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <DeleteOrganizationDialog
+                      organization={{ id: o.id, name: o.name }}
+                    />
                   </TableCell>
                 </TableRow>
               ))}
@@ -100,6 +113,7 @@ export default async function AdminOrganizationsPage() {
                 <TableHead>Org ID</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Role</TableHead>
+                <TableHead>Ban</TableHead>
                 <TableHead>Created</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -115,19 +129,37 @@ export default async function AdminOrganizationsPage() {
                   </TableCell>
                   <TableCell>{u.full_name ?? "-"}</TableCell>
                   <TableCell className="font-medium">{u.role}</TableCell>
+                  <TableCell>
+                    {u.is_banned ? (
+                      <span className="rounded-md bg-rose-100 px-2 py-1 text-xs font-medium text-rose-900">
+                        Banned
+                      </span>
+                    ) : (
+                      <span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-medium text-emerald-900">
+                        Active
+                      </span>
+                    )}
+                  </TableCell>
                   <TableCell className="text-muted-foreground">
                     {new Date(u.created_at).toLocaleString()}
                   </TableCell>
                   <TableCell className="text-right">
-                    <UserAssignmentDialog
-                      user={{
-                        id: u.id,
-                        org_id: u.org_id,
-                        full_name: u.full_name,
-                        role: u.role,
-                      }}
-                      organizations={organizationOptions}
-                    />
+                    <div className="flex items-center justify-end gap-2">
+                      <UserAssignmentDialog
+                        user={{
+                          id: u.id,
+                          org_id: u.org_id,
+                          full_name: u.full_name,
+                          role: u.role,
+                        }}
+                        organizations={organizationOptions}
+                      />
+                      <CustomerLifecycleDialog
+                        userId={u.id}
+                        role={u.role}
+                        isBanned={u.is_banned}
+                      />
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -138,4 +170,3 @@ export default async function AdminOrganizationsPage() {
     </div>
   );
 }
-

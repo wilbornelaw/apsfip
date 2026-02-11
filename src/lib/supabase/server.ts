@@ -16,9 +16,15 @@ export async function createSupabaseServerClient() {
         return cookieStore.getAll();
       },
       setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value, options }) => {
-          cookieStore.set(name, value, options);
-        });
+        // In Server Components, Next.js exposes a read-only cookie store.
+        // Supabase may still attempt to set refreshed auth cookies; ignore in that context.
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options);
+          });
+        } catch {
+          // No-op: middleware/server actions handle writable cookie contexts.
+        }
       },
     },
   });

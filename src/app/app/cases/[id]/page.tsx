@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { CaseStatusBadge } from "@/components/cases/case-badge";
 import { formatCaseNumber } from "@/lib/format";
 import { CaseEvidenceManager } from "@/components/cases/evidence-manager";
+import { formatWorkTypeLabel } from "@/lib/works";
+import { formatCaseTypeLabel } from "@/lib/cases";
 
 export default async function CustomerCaseDetailPage({
   params,
@@ -38,7 +40,7 @@ export default async function CustomerCaseDetailPage({
           <div className="mt-2 flex items-center gap-2">
             <CaseStatusBadge status={c.status} />
             <div className="text-sm text-muted-foreground">
-              {c.platform_name_snapshot} - {c.case_type}
+              {c.platform_name_snapshot} - {formatCaseTypeLabel(c.case_type)}
             </div>
           </div>
         </div>
@@ -60,7 +62,10 @@ export default async function CustomerCaseDetailPage({
                   <ul className="list-disc pl-5">
                     {(works as WorkRow[]).map((w) => (
                       <li key={w.id}>
-                        {w.title} <span className="text-muted-foreground">({w.work_type})</span>
+                        {w.title}{" "}
+                        <span className="text-muted-foreground">
+                          ({formatWorkTypeLabel(w.work_type)})
+                        </span>
                       </li>
                     ))}
                   </ul>

@@ -9,6 +9,8 @@ import { toast } from "sonner";
 import { createWorkAction } from "@/actions/works";
 import { CreateWorkSchema } from "@/lib/validation/works";
 import { normalizeUrls } from "@/lib/format";
+import { WORK_TYPE_OPTIONS } from "@/lib/works";
+import type { CaseAttachment } from "@/lib/db/types";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -16,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { WorkDocumentsUploader } from "@/components/library/work-documents-uploader";
 
 const FormSchema = z.object({
   title: CreateWorkSchema.shape.title,
@@ -29,15 +32,17 @@ const FormSchema = z.object({
 
 type Values = z.infer<typeof FormSchema>;
 
-export function CreateWorkDialog() {
+export function CreateWorkDialog(props: { orgId: string }) {
   const [open, setOpen] = React.useState(false);
   const [pending, startTransition] = React.useTransition();
+  const draftId = React.useMemo(() => crypto.randomUUID(), []);
+  const [attachments, setAttachments] = React.useState<CaseAttachment[]>([]);
 
   const form = useForm<Values>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
       title: "",
-      work_type: "MOVIE_TV",
+      work_type: "LITERARY_WORKS",
       author: "",
       release_date: "",
       ownership_basis: "",
@@ -49,11 +54,11 @@ export function CreateWorkDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>Add a work</Button>
+        <Button>Request add work</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[720px]">
         <DialogHeader>
-          <DialogTitle>Add a work</DialogTitle>
+          <DialogTitle>Request a new work</DialogTitle>
         </DialogHeader>
 
         <form
@@ -70,6 +75,7 @@ export function CreateWorkDialog() {
                 release_date: values.release_date || null,
                 ownership_basis: values.ownership_basis ?? null,
                 reference_urls,
+                attachments,
                 notes: values.notes ?? null,
               });
               if (!parsed.success) {
@@ -82,9 +88,10 @@ export function CreateWorkDialog() {
                 toast.error(res.error);
                 return;
               }
-              toast.success("Work added.");
+              toast.success("Add-work request submitted for admin approval.");
               setOpen(false);
               form.reset();
+              setAttachments([]);
             });
           })}
         >
@@ -111,14 +118,16 @@ export function CreateWorkDialog() {
                   <SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="MOVIE_TV">Movie / TV</SelectItem>
-                  <SelectItem value="MUSIC_AUDIO">Music / Audio</SelectItem>
-                  <SelectItem value="SOFTWARE_GAME">Software / Game</SelectItem>
-                  <SelectItem value="IMAGE_PHOTO">Image / Photo</SelectItem>
-                  <SelectItem value="ARTICLE_TEXT">Article / Text</SelectItem>
-                  <SelectItem value="OTHER">Other</SelectItem>
+                  {WORK_TYPE_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
+              <div className="text-xs text-muted-foreground">
+                {WORK_TYPE_OPTIONS.find((x) => x.value === form.watch("work_type"))?.examples.join(", ")}
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -155,6 +164,21 @@ export function CreateWorkDialog() {
               <Label>Notes (optional)</Label>
               <Textarea rows={4} {...form.register("notes")} />
             </div>
+
+            <div className="md:col-span-2">
+              <WorkDocumentsUploader
+                orgId={props.orgId}
+                draftId={draftId}
+                onUploaded={(uploaded) =>
+                  setAttachments((prev) => [...prev, ...uploaded])
+                }
+              />
+              {attachments.length ? (
+                <div className="mt-2 text-xs text-muted-foreground">
+                  Attached documents: {attachments.length}
+                </div>
+              ) : null}
+            </div>
           </div>
 
           <div className="flex items-center justify-end gap-2">
@@ -162,7 +186,7 @@ export function CreateWorkDialog() {
               Cancel
             </Button>
             <Button type="submit" disabled={pending}>
-              {pending ? "Saving..." : "Save"}
+              {pending ? "Submitting..." : "Submit request"}
             </Button>
           </div>
         </form>

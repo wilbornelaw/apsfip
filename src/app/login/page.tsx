@@ -6,8 +6,8 @@ import { getProfile, getUser } from "@/lib/auth";
 
 export default async function LoginPage() {
   const user = await getUser();
-  if (user) {
-    const profile = await getProfile();
+  const profile = user ? await getProfile() : null;
+  if (user && !profile?.is_banned) {
     redirect(profile?.role === "admin" ? "/admin" : "/app");
   }
 
@@ -30,6 +30,11 @@ export default async function LoginPage() {
           </div>
 
           <div className="mt-6">
+            {profile?.is_banned ? (
+              <div className="mb-4 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+                This account is currently banned. Contact an administrator.
+              </div>
+            ) : null}
             <LoginForm />
           </div>
 

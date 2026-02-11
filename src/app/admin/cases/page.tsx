@@ -9,6 +9,7 @@ import { CaseStatusBadge } from "@/components/cases/case-badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { formatCaseTypeLabel } from "@/lib/cases";
 
 function daysSince(iso: string) {
   const ms = Date.now() - new Date(iso).getTime();
@@ -109,7 +110,7 @@ export default async function AdminCasesPage({
                       {new Date(r.created_at).toLocaleString()}
                     </TableCell>
                     <TableCell>{r.organizations?.name ?? "-"}</TableCell>
-                    <TableCell>{r.case_type}</TableCell>
+                    <TableCell>{formatCaseTypeLabel(r.case_type)}</TableCell>
                     <TableCell>
                       <div>{r.platform_name_snapshot}</div>
                       <div className="text-xs text-muted-foreground">

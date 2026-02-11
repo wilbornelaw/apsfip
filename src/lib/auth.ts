@@ -12,6 +12,8 @@ export type Profile = {
   org_id: string | null;
   full_name: string | null;
   role: ProfileRole;
+  is_banned?: boolean;
+  banned_reason?: string | null;
   created_at: string;
 };
 
@@ -29,26 +31,31 @@ export const getProfile = cache(async () => {
   const supabase = await createSupabaseServerClient();
   const { data: existing } = await supabase
     .from("profiles")
-    .select("id, org_id, full_name, role, created_at")
+    .select("id, org_id, full_name, role, is_banned, banned_reason, created_at")
     .eq("id", user.id)
     .maybeSingle();
 
   if (existing) return (existing as Profile) ?? null;
 
   // If the auth trigger wasn't installed (or failed earlier), the user may not have a profile row.
-  // Create a minimal profile (customer role) using the service role, then retry.
+  // Create a minimal profile using service role, but never overwrite an existing row/role.
   const service = createSupabaseServiceClient();
-  const { error: upsertErr } = await service.from("profiles").upsert({
-    id: user.id,
-    role: "customer",
-  });
-  if (upsertErr) {
-    throw new Error(`Failed to auto-create profile row: ${upsertErr.message}`);
+  const { error: createErr } = await service.from("profiles").upsert(
+    {
+      id: user.id,
+    },
+    {
+      onConflict: "id",
+      ignoreDuplicates: true,
+    },
+  );
+  if (createErr) {
+    throw new Error(`Failed to auto-create profile row: ${createErr.message}`);
   }
 
   const { data: created } = await supabase
     .from("profiles")
-    .select("id, org_id, full_name, role, created_at")
+    .select("id, org_id, full_name, role, is_banned, banned_reason, created_at")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -64,6 +71,7 @@ export async function requireUser() {
 export async function requireProfile() {
   const profile = await getProfile();
   if (!profile) redirect("/login");
+  if (profile.is_banned) redirect("/login?banned=1");
   return profile;
 }
 

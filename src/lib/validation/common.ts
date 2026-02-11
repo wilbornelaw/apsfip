@@ -1,12 +1,23 @@
 import { z } from "zod";
 
 export const CaseTypeEnum = z.enum([
-  "MOVIE_TV",
-  "MUSIC_AUDIO",
-  "SOFTWARE_GAME",
-  "IMAGE_PHOTO",
-  "ARTICLE_TEXT",
-  "OTHER",
+  "LITERARY_WORKS",
+  "MUSICAL_WORKS",
+  "AUDIOVISUAL_WORKS",
+  "ARTISTIC_WORKS",
+  "DRAMATIC_WORKS",
+  "COMPUTER_PROGRAMS",
+  "DERIVATIVE_WORKS",
+]);
+
+export const WorkTypeEnum = z.enum([
+  "LITERARY_WORKS",
+  "MUSICAL_WORKS",
+  "AUDIOVISUAL_WORKS",
+  "ARTISTIC_WORKS",
+  "DRAMATIC_WORKS",
+  "COMPUTER_PROGRAMS",
+  "DERIVATIVE_WORKS",
 ]);
 
 export const PlatformCategoryEnum = z.enum([
@@ -34,4 +45,3 @@ export const ReportedUrlSchema = z
   .string()
   .trim()
   .url("Enter a valid URL (including https://).");
-
